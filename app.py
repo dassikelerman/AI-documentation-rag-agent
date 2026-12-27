@@ -236,6 +236,8 @@ async def chat_fn(message, history):
 
 demo = gr.ChatInterface(
     fn=chat_fn,
+    chatbot=gr.Chatbot(rtl=True),
+    textbox=gr.Textbox(rtl=True, placeholder="שאלה על תיעוד הפרויקט"),
     title="Chatbot",
     description="Ask about the project documentation",
     examples=[
