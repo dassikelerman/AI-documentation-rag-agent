@@ -8,14 +8,26 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.chdir(ROOT)
 sys.stdout.reconfigure(encoding="utf-8")
+
+from rag_agent.answering import build_messages, is_refusal
+from rag_agent.llm import configure_llama_index
+from rag_agent.models import Route
+from rag_agent.planning.planner import keyword_plan
+from rag_agent.retrieval.retriever import collect_items, search_local
+from rag_agent.settings import settings
+from rag_agent.workflow import ask
+
+SECTIONS = {
+    Route.STRUCTURED: settings.structured_sections,
+    Route.HYBRID: settings.hybrid_sections,
+    Route.SEMANTIC: settings.semantic_sections,
+}
 
 
 # שמות פנימיים של ההקשר, שהמשתמש לא אמור לראות
@@ -34,42 +46,36 @@ def report(rows: list) -> None:
 
 
 def eval_retrieval(cases: list) -> list:
-    os.environ["COHERE_API_KEY"] = "offline"  # config דורש ערך; שום קריאה לא יוצאת
-    import workflow_rag as w
-    from structured_query import _fallback_plan
-
     rows = []
     for case in cases:
         if case.get("expect_not_found"):
             continue
         q = case["question"]
-        plan = _fallback_plan(q).to_dict()
-        route = plan["retrieval_mode"]
-        facts = [] if route == "semantic" else w.collect_items(q, plan)
-        docs = w._local_docs(w._search_text(q, plan), w.DOC_SECTIONS[route])
-        ev = w.ContextReadyEvent(query=q, plan=plan, facts=facts, docs=docs)
-        context = w.build_messages(ev)[1].content.split("=== שאלה ===")[0]
+        plan = keyword_plan(q)
+        facts = [] if plan.route is Route.SEMANTIC else collect_items(q, plan)
+        docs = search_local(q, plan, SECTIONS[plan.route])
+        context = build_messages(q, plan, facts, docs)[1].content.split("=== שאלה ===")[0]
         missing = missing_facts(case.get("context_contains") or case["answer_contains"], context)
-        rows.append((not missing, q, f"route={route} kind={plan['kind']} missing={missing}"))
+        rows.append((not missing, q, f"route={plan.route} kind={plan.kind} missing={missing}"))
     return rows
 
 
 async def eval_answers(cases: list, per_minute: float, out: str) -> list:
-    import workflow_rag as w
+    configure_llama_index()
 
     async def one(index: int, case: dict):
         # כל שאלה היא 2-3 קריאות למודל, ומפתח ניסיון של Cohere מוגבל ל-20 בדקה
         await asyncio.sleep(index * 60 / per_minute)
-        answer = str(await w.project_workflow.run(query=case["question"]))
+        answer = str(await ask(case["question"]))
         if out:
             with open(out, "a", encoding="utf-8") as f:
                 f.write(f"## {case['question']}\n{answer}\n\n")
         body = answer.replace("\u200f", "").split("מקורות:")[0].strip()
         if case.get("expect_not_found"):
-            return w.is_refusal(body), case["question"], f"היה צריך לומר שהמידע לא מופיע. ענה: {body[:200]}"
+            return is_refusal(body), case["question"], f"היה צריך לומר שהמידע לא מופיע. ענה: {body[:200]}"
         missing = missing_facts(case["answer_contains"], body)
         forbidden = [t for t in case.get("answer_excludes", []) + INTERNAL_TERMS if t.lower() in body.lower()]
-        ok = not missing and not forbidden and not w.is_refusal(body)
+        ok = not missing and not forbidden and not is_refusal(body)
         return ok, case["question"], f"missing={missing} forbidden={forbidden} ענה: {body[:200]}"
 
     return list(await asyncio.gather(*(one(i, c) for i, c in enumerate(cases))))
