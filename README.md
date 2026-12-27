@@ -101,7 +101,7 @@ PINECONE_INDEX_NAME=...
 
 ```env
 PINECONE_NAMESPACE=...
-COHERE_LLM_MODEL=command-r-08-2024
+COHERE_LLM_MODEL=command-a-03-2025
 COHERE_EMBED_MODEL=embed-multilingual-v3.0
 ```
 
@@ -117,6 +117,12 @@ python ingest_md.py
 
 ```bash
 python extract_structured_llamaindex.py
+```
+
+כדי לרענן רק endpoints ולנקות פריטים שאינם מבוססים על התיעוד, בלי קריאה ל-LLM:
+
+```bash
+python extract_structured_llamaindex.py --refresh
 ```
 
 ### 5. הרצת הצ'אט
@@ -148,33 +154,33 @@ python app.py
 ---
 
 ## איך ה־Workflow עובד
-1. המשתמש שואל שאלה דרך Gradio.
-2. השאלה נכנסת ל־`workflow_rag.py`.
-3. בשלב `validate` מתבצעת בדיקת קלט ושמירת state בסיסי.
-4. `structured_query.py` מנתח את השאלה ומחזיר plan עם:
-   - `intent`
-   - `kind`
-   - `retrieval_mode`
-   - `text_any / text_must`
-5. לפי ה־plan המערכת בוחרת מסלול:
-   - `structured`
-   - `semantic`
-   - `hybrid`
-6. הנתונים נשלפים מהמסלול המתאים.
-7. LLM מסכם ומנסח תשובה סופית יפה וברורה.
-8. מוצגים גם מקורות רלוונטיים.
+1. `app.py` מזהה אם ההודעה היא שאלה, שאלת המשך או תגובה כמו "תודה". שאלת המשך מנוסחת מחדש כשאלה עצמאית לפי היסטוריית השיחה.
+2. `validate` בודק את הקלט.
+3. `route` מפעיל את המתכנן (`structured_query.py`), שמחזיר `intent`, `kind`, מונחי חיפוש ו־`retrieval_mode`. אם לא הוחזר מסלול תקין, הנתב ב־`li_router.py` מכריע.
+4. שליפה לפי המסלול:
+   - `structured`: פריטים מובנים + 4 סעיפים מהתיעוד
+   - `hybrid`: פריטים מובנים + 8 סעיפים
+   - `semantic`: 8 סעיפים בלבד
+5. `answer` שולח למודל את הטקסט המקורי, בקריאה אחת, ומוסיף מקורות ברמת הסעיף.
+6. אם המודל לא מצא תשובה, `widen_search` מחפש פעם אחת נוספת בהיקף רחב לפני שעונים "מידע זה לא מופיע בתיעוד".
+
+חיפוש הסעיפים משלב את Pinecone עם חיפוש מילולי מקומי (`doc_search.py`). אם Pinecone לא זמין, החיפוש המקומי ממשיך לעבוד ונרשמת אזהרה בחלון ההרצה.
 
 ---
 
-## Context ו־State בפרויקט
-הפרויקט כבר משתמש ב־`Context` של LlamaIndex בתוך `workflow_rag.py`.
+## בדיקות ומדידה
+```bash
+python -m pytest tests                # בדיקות קוד, בלי מפתחות
+python evals/run_eval.py              # האם המידע הדרוש מגיע למודל, בלי מפתחות
+python evals/run_eval.py --answers    # תשובות אמיתיות, דורש .env
+```
 
-המשמעות היא:
-- state של השיחה נשמר בתוך ה־workflow
-- אין צורך שה־`app.py` יהיה אחראי על ניהול הזיכרון הלוגי של ה־agent
-- `app.py` נשאר thin UI layer בלבד
+השאלות נמצאות ב־`evals/questions.json`. כשמתגלה שאלה שהסוכן נכשל בה, כדאי להוסיף אותה לשם.
 
-זה תואם יותר לארכיטקטורה של המטלה: הלוגיקה וה־state נמצאים ב־workflow, לא ב־UI.
+---
+
+## Context ו־State
+היסטוריית השיחה מגיעה מ־Gradio ומשמשת את `app.py` להבנת שאלות המשך. ה־`Context` של LlamaIndex שומר state בתוך הרצה אחת של ה־workflow.
 
 ---
 

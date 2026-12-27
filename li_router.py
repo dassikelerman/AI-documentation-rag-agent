@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Optional
 
@@ -7,7 +8,10 @@ from config import init_llamaindex_settings
 
 init_llamaindex_settings()
 
+logger = logging.getLogger(__name__)
+
 from llama_index.core import Settings
+from llama_index.core.base.response.schema import Response
 
 try:
     from llama_index.core.query_engine import RouterQueryEngine  # type: ignore
@@ -23,7 +27,8 @@ class _ConstantQueryEngine:
         self._route_name = route_name
 
     def query(self, _: str):
-        return f"ROUTE={self._route_name}"
+        # RouterQueryEngine כותב ל-response.metadata, ולכן מחרוזת רגילה מפילה אותו
+        return Response(response=f"ROUTE={self._route_name}")
 
     async def aquery(self, _: str):
         return self.query(_)
@@ -76,8 +81,9 @@ class LlamaIndexRouteDecider:
             if Settings.llm is None:
                 from rag_pipeline import get_index
                 get_index()
-            return RouterQueryEngine.from_defaults(tools=tools)
-        except Exception:
+            return RouterQueryEngine.from_defaults(query_engine_tools=tools)
+        except Exception as e:
+            logger.warning("LlamaIndex router unavailable, using keywords: %r", e)
             return None
 
     def _fallback(self, query: str) -> RouteDecision:

@@ -574,306 +574,6 @@
         "observed_at": "2026-03-12T11:00:38.978835+00:00"
       },
       {
-        "rule": "Users Table: id (Primary Key, Auto-increment)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 47
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: name (VARCHAR, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 48
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: email (VARCHAR, UNIQUE, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 49
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: password (VARCHAR, NOT NULL, Hashed)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 50
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: role (ENUM: 'customer', 'agent', 'admin', NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 51
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: created_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 52
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Users Table: updated_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP ON UPDATE)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 53
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: id (Primary Key, Auto-increment)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 56
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: subject (VARCHAR, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 57
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: description (TEXT, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 58
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: status_id (Foreign Key to Statuses)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 59
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: priority_id (Foreign Key to Priorities)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 60
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: created_by (Foreign Key to Users)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 61
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: assigned_to (Foreign Key to Users, Nullable)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 62
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: created_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 63
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Tickets Table: updated_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP ON UPDATE)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 64
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Statuses Table: id (Primary Key, Auto-increment)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 67
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Statuses Table: name (VARCHAR, UNIQUE, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 68
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Statuses Table: created_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 69
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Priorities Table: id (Primary Key, Auto-increment)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 72
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Priorities Table: name (VARCHAR, UNIQUE, NOT NULL)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 73
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Priorities Table: created_at (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 74
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Comments Table: id (Primary Key, Auto-increment)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 77
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Comments Table: ticket_id (Foreign Key to Tickets)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 78
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "rule": "Comments Table: author_id (Foreign Key to Users)",
-        "scope": "Database Schema (Draft)",
-        "notes": null,
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 79
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
         "rule": "Direction: Right-to-left (RTL)",
         "scope": "UI/UX",
         "notes": "Ensure the application supports right-to-left languages and layouts.",
@@ -891,7 +591,7 @@
         "notes": "נמצא אזכור ל-RTL בתיעוד.",
         "source": {
           "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
+          "file": ".windsurf/master_spec.md",
           "section": "Master Specification Document - Support Desk System",
           "line": 1
         },
@@ -915,7 +615,7 @@
         "notes": "נמצא אזכור ל-RTL בתיעוד.",
         "source": {
           "tool": "claude_code",
-          "file": ".claude\\claude_capabilities.md",
+          "file": ".claude/claude_capabilities.md",
           "section": "תיעוד מלא — Support Desk (React)",
           "line": 1
         },
@@ -1186,495 +886,268 @@
           "line": 11
         },
         "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "Protected routes with guards",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "User Management (Admin only)",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "Status & Priority Management (Admin only)",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "Token validation on protected routes",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "Users (Admin only)",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "Statuses & Priorities (Admin only)",
-        "severity": "medium",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "Master Specification Document - Support Desk System",
-        "message": "### Sensitive Areas",
-        "severity": "high",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "area": "תיעוד מלא — Support Desk (React)",
-        "message": "| `[\"agents\"]` | כל המשתמשים (admin only) | TicketDetailPage |",
-        "severity": "medium",
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude\\claude_capabilities.md",
-          "section": "תיעוד מלא — Support Desk (React)",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
       }
     ],
-    "changes": [
-      {
-        "title": "Security Enhancement",
-        "summary": "Implement security enhancements to address known vulnerabilities.",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "title": "Performance Optimization",
-        "summary": "Optimize performance by implementing pagination, lazy loading, and image optimization.",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 2
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "title": "Accessibility & Mobile Support",
-        "summary": "Improve accessibility and mobile responsiveness.",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 3
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "title": "Advanced Features",
-        "summary": "Implement advanced features like file attachments, real-time notifications, and analytics.",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 4
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "title": "Testing & Quality Assurance",
-        "summary": "Enhance testing and quality assurance practices.",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 5
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      }
-    ],
+    "changes": [],
     "endpoints": [
-      {
-        "method": "GET",
-        "path": "/tickets",
-        "resource": "Tickets",
-        "purpose": "Retrieve a list of tickets.",
-        "auth_required": "Yes",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/tickets/:id",
-        "resource": "Tickets",
-        "purpose": "Retrieve a specific ticket by ID.",
-        "auth_required": "Yes",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/users",
-        "resource": "Users",
-        "purpose": "Retrieve a list of users.",
-        "auth_required": "Yes",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/users/:id",
-        "resource": "Users",
-        "purpose": "Retrieve a specific user by ID.",
-        "auth_required": "Yes",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
       {
         "method": "POST",
         "path": "/auth/register",
-        "resource": "",
-        "purpose": "",
+        "resource": "authService",
+        "purpose": "register(data)",
         "auth_required": "",
         "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "authService",
+          "line": 183
         },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "POST",
         "path": "/auth/login",
-        "resource": "",
-        "purpose": "",
+        "resource": "authService",
+        "purpose": "login(data)",
         "auth_required": "",
         "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "authService",
+          "line": 184
         },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "GET",
+        "path": "/tickets",
+        "resource": "ticketsService",
+        "purpose": "getAllTickets(token)",
+        "auth_required": "",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "ticketsService",
+          "line": 189
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "GET",
+        "path": "/tickets/:id",
+        "resource": "ticketsService",
+        "purpose": "getTicketById(token, id)",
+        "auth_required": "",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "ticketsService",
+          "line": 190
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "POST",
         "path": "/tickets",
-        "resource": "",
-        "purpose": "",
+        "resource": "ticketsService",
+        "purpose": "createTicket(token, data)",
         "auth_required": "",
         "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "ticketsService",
+          "line": 191
         },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "DELETE",
+        "path": "/tickets/:id",
+        "resource": "ticketsService",
+        "purpose": "deleteTicket(token, id)",
+        "auth_required": "",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "ticketsService",
+          "line": 192
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "PATCH",
         "path": "/tickets/:id",
-        "resource": "",
-        "purpose": "",
+        "resource": "ticketsService",
+        "purpose": "patchTicket(token, id, data)",
         "auth_required": "",
         "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "ticketsService",
+          "line": 193
         },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "POST",
-        "path": "/users",
-        "resource": "",
-        "purpose": "",
-        "auth_required": "",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "PUT",
-        "path": "/users/:id",
-        "resource": "",
-        "purpose": "",
-        "auth_required": "",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/statuses",
-        "resource": "",
-        "purpose": "",
-        "auth_required": "",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/priorities",
-        "resource": "",
-        "purpose": "",
-        "auth_required": "",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/tickets/:ticketId/comments",
-        "resource": "",
-        "purpose": "",
-        "auth_required": "",
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf\\master_spec.md",
-          "section": "Master Specification Document - Support Desk System",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "GET",
         "path": "/tickets/:id/comments",
         "resource": "commentsService",
-        "purpose": "getComment",
+        "purpose": "getComment(ticketId, token)",
         "auth_required": "",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "6. Guards (Route Protection)",
-          "line": 1
+          "section": "commentsService",
+          "line": 198
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "POST",
+        "path": "/tickets/:id/comments",
+        "resource": "commentsService",
+        "purpose": "createComment(ticketId, token, content)",
+        "auth_required": "",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "commentsService",
+          "line": 199
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "GET",
-        "path": "/dashboard/customer",
-        "resource": "Customer Dashboard",
-        "purpose": "דף הדשבורד ללקוח",
-        "auth_required": "yes",
+        "path": "/users",
+        "resource": "usersService",
+        "purpose": "getAll(token)",
+        "auth_required": "admin only",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 130
+          "section": "usersService",
+          "line": 204
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "GET",
-        "path": "/dashboard/agent",
-        "resource": "Agent Dashboard",
-        "purpose": "דף הדשבורד לנציג שירות",
-        "auth_required": "yes",
+        "path": "/users/:id",
+        "resource": "usersService",
+        "purpose": "getUserById(token, id)",
+        "auth_required": "admin only",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 131
+          "section": "usersService",
+          "line": 205
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "POST",
+        "path": "/users",
+        "resource": "usersService",
+        "purpose": "createUser(token, data)",
+        "auth_required": "admin only",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "usersService",
+          "line": 206
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "GET",
-        "path": "/dashboard/admin",
-        "resource": "Admin Dashboard",
-        "purpose": "דף הדשבורד למנהל מערכת",
-        "auth_required": "yes",
+        "path": "/statuses",
+        "resource": "statusesService",
+        "purpose": "getStatuses(token)",
+        "auth_required": "admin only",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 132
+          "section": "statusesService",
+          "line": 211
+        },
+        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+      },
+      {
+        "method": "POST",
+        "path": "/statuses",
+        "resource": "statusesService",
+        "purpose": "createStatus(token, name)",
+        "auth_required": "admin only",
+        "source": {
+          "tool": "claude_code",
+          "file": ".claude/claude_capabilities.md",
+          "section": "statusesService",
+          "line": 212
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
         "method": "GET",
-        "path": "/tickets/create",
-        "resource": "Create Ticket Page",
-        "purpose": "דף יצירת טיקט",
-        "auth_required": "yes",
+        "path": "/priorities",
+        "resource": "priorityService",
+        "purpose": "getPriorities(token)",
+        "auth_required": "admin only",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 134
+          "section": "priorityService",
+          "line": 217
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "method": "GET",
-        "path": "/dashboard/admin/users",
-        "resource": "Users List Page",
-        "purpose": "דף רשימת המשתמשים (admin בלבד)",
-        "auth_required": "yes",
+        "method": "POST",
+        "path": "/priorities",
+        "resource": "priorityService",
+        "purpose": "createPriority(token, name)",
+        "auth_required": "admin only",
         "source": {
           "tool": "claude_code",
           "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 136
+          "section": "priorityService",
+          "line": 218
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "method": "GET",
-        "path": "/dashboard/admin/users/:id",
-        "resource": "User Detail Page",
-        "purpose": "דף פרטי משתמש (admin בלבד)",
-        "auth_required": "yes",
+        "method": "PUT",
+        "path": "/users/:id",
+        "resource": "Users",
+        "purpose": "Update user",
+        "auth_required": "admin only",
         "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 137
+          "tool": "windsurf",
+          "file": ".windsurf/master_spec.md",
+          "section": "API Endpoints",
+          "line": 289
         },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+        "observed_at": "2026-03-12T11:00:38.978835+00:00"
       },
       {
-        "method": "GET",
-        "path": "/login",
-        "resource": "Login Page",
-        "purpose": "דף התחברות",
-        "auth_required": "no",
+        "method": "DELETE",
+        "path": "/users/:id",
+        "resource": "Users",
+        "purpose": "Delete user",
+        "auth_required": "admin only",
         "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 138
+          "tool": "windsurf",
+          "file": ".windsurf/master_spec.md",
+          "section": "API Endpoints",
+          "line": 290
         },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/register",
-        "resource": "Register Page",
-        "purpose": "דף הרשמה",
-        "auth_required": "no",
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 139
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "method": "GET",
-        "path": "/404",
-        "resource": "Not Found Page",
-        "purpose": "דף 404",
-        "auth_required": "no",
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 140
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
+        "observed_at": "2026-03-12T11:00:38.978835+00:00"
       }
     ],
     "components": [
       {
         "name": "AuthContext",
         "kind": "Context",
-        "responsibility": "Manage user authentication and session state.",
+        "responsibility": "Manage user authentication and session state.; ניהול מצב האימות (useReducer)",
         "related_area": "Authentication Flow",
         "tags": [],
         "source": {
@@ -1686,79 +1159,9 @@
         "observed_at": "2026-03-12T11:00:38.978835+00:00"
       },
       {
-        "name": "TicketList",
-        "kind": "Component",
-        "responsibility": "Display a list of tickets.",
-        "related_area": "Performance Optimization",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 2
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "TicketForm",
-        "kind": "Component",
-        "responsibility": "Render a form for creating/updating tickets.",
-        "related_area": "Data Integrity",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Known Issues",
-          "line": 14
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "UserList",
-        "kind": "Component",
-        "responsibility": "Display a list of users.",
-        "related_area": "Performance Optimization",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 2
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "UserForm",
-        "kind": "Component",
-        "responsibility": "Render a form for creating/updating users.",
-        "related_area": "Data Integrity",
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Known Issues",
-          "line": 14
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "AuthContext",
-        "kind": "context",
-        "responsibility": "ניהול מצב האימות (useReducer)",
-        "related_area": "src/context",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "5. ניהול State (AuthContext)",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "AuthForm.tsx",
+        "name": "AuthForm",
         "kind": "component",
-        "responsibility": "טופס כפול (login / register)",
+        "responsibility": "טופס כפול (login / register); קומפוננטה גנרית ל-login ו-register",
         "related_area": "src/components/authForm",
         "tags": [],
         "source": {
@@ -1770,9 +1173,9 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "Layout.tsx",
+        "name": "Layout",
         "kind": "component",
-        "responsibility": "מעטפת עם Header + Outlet + Sidebar מותנה",
+        "responsibility": "מעטפת עם Header + Outlet + Sidebar מותנה; מעטפת גלובלית",
         "related_area": "src/components/layout",
         "tags": [],
         "source": {
@@ -1784,9 +1187,9 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "Header.tsx",
+        "name": "Header",
         "kind": "component",
-        "responsibility": "AppBar עם שם משתמש, כפתור דשבורד, כפתור התנתקות",
+        "responsibility": "AppBar עם שם משתמש, כפתור דשבורד, כפתור התנתקות; מציג שם משתמש, Avatar, כפתורי ניווט",
         "related_area": "src/components/layout",
         "tags": [],
         "source": {
@@ -1798,9 +1201,9 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AdminSidebar.tsx",
+        "name": "AdminSidebar",
         "kind": "component",
-        "responsibility": "סייד-בר קבוע לתפקיד admin",
+        "responsibility": "סייד-בר קבוע לתפקיד admin; סייד בר למנהל מערכת",
         "related_area": "src/components/adminSettings",
         "tags": [],
         "source": {
@@ -1812,9 +1215,9 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AdminAddStatus.tsx",
+        "name": "AdminAddStatus",
         "kind": "component",
-        "responsibility": "ניהול סטטוסים",
+        "responsibility": "ניהול סטטוסים; הוספת סטטוס",
         "related_area": "src/components/adminSettings",
         "tags": [],
         "source": {
@@ -1826,9 +1229,9 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AdminAddPriority.tsx",
+        "name": "AdminAddPriority",
         "kind": "component",
-        "responsibility": "ניהול עדיפויות",
+        "responsibility": "ניהול עדיפויות; הוספת עדיפות",
         "related_area": "src/components/adminSettings",
         "tags": [],
         "source": {
@@ -1840,7 +1243,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "LoginPage.tsx",
+        "name": "LoginPage",
         "kind": "component",
         "responsibility": "עמוד התחברות",
         "related_area": "src/pages/auth",
@@ -1854,7 +1257,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "RegisterPage.tsx",
+        "name": "RegisterPage",
         "kind": "component",
         "responsibility": "עמוד הרשמה",
         "related_area": "src/pages/auth",
@@ -1868,7 +1271,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AdminDashboard.tsx",
+        "name": "AdminDashboard",
         "kind": "component",
         "responsibility": "דשבורד מנהל (סטטיסטיקות + פניות אחרונות)",
         "related_area": "src/pages/dashboard",
@@ -1882,7 +1285,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AgentDashboard.tsx",
+        "name": "AgentDashboard",
         "kind": "component",
         "responsibility": "עוטף TicketsListPage",
         "related_area": "src/pages/dashboard",
@@ -1896,7 +1299,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "CustomerDashboard.tsx",
+        "name": "CustomerDashboard",
         "kind": "component",
         "responsibility": "ברוך הבא + כפתורים לפניות",
         "related_area": "src/pages/dashboard",
@@ -1910,7 +1313,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "TicketsListPage.tsx",
+        "name": "TicketsListPage",
         "kind": "component",
         "responsibility": "רשימת כל הפניות",
         "related_area": "src/pages/tickets",
@@ -1924,7 +1327,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "TicketDetailPage.tsx",
+        "name": "TicketDetailPage",
         "kind": "component",
         "responsibility": "פניה בודדת + צ'אט + עריכה",
         "related_area": "src/pages/tickets",
@@ -1938,7 +1341,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "CreateTicketPage.tsx",
+        "name": "CreateTicketPage",
         "kind": "component",
         "responsibility": "טופס יצירת פניה חדשה",
         "related_area": "src/pages/tickets",
@@ -1952,7 +1355,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "UsersListPage.tsx",
+        "name": "UsersListPage",
         "kind": "component",
         "responsibility": "רשימת משתמשים (admin בלבד)",
         "related_area": "src/pages/users",
@@ -1966,7 +1369,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "UserDetailPage.tsx",
+        "name": "UserDetailPage",
         "kind": "component",
         "responsibility": "פרטי משתמש (admin בלבד)",
         "related_area": "src/pages/users",
@@ -1980,7 +1383,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "CreateUserPage.tsx",
+        "name": "CreateUserPage",
         "kind": "component",
         "responsibility": "יצירת משתמש (admin בלבד)",
         "related_area": "src/pages/users",
@@ -1994,7 +1397,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "NotFoundPage.tsx",
+        "name": "NotFoundPage",
         "kind": "component",
         "responsibility": "דף 404",
         "related_area": "src/pages",
@@ -2008,7 +1411,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "AuthGuard.tsx",
+        "name": "AuthGuard",
         "kind": "guard",
         "responsibility": "מגן: מעביר לא-מחוברים ל-/login",
         "related_area": "src/guards",
@@ -2022,7 +1425,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "RoleGuard.tsx",
+        "name": "RoleGuard",
         "kind": "guard",
         "responsibility": "מגן: מעביר לא-מורשים ל-/",
         "related_area": "src/guards",
@@ -2036,7 +1439,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "authService.ts",
+        "name": "authService",
         "kind": "service",
         "responsibility": "register, login",
         "related_area": "src/services",
@@ -2050,7 +1453,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "ticketsService.ts",
+        "name": "ticketsService",
         "kind": "service",
         "responsibility": "CRUD טיקטים",
         "related_area": "src/services",
@@ -2064,7 +1467,7 @@
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       },
       {
-        "name": "commentsService.ts",
+        "name": "commentsService",
         "kind": "service",
         "responsibility": "קריאה/יצירת תגובות",
         "related_area": "src/services",
@@ -2074,90 +1477,6 @@
           "file": ".claude/claude_capabilities.md",
           "section": "7. שכבת API (Services)",
           "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "Layout",
-        "kind": "component",
-        "responsibility": "מעטפת גלובלית",
-        "related_area": "layout",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 10
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "Header",
-        "kind": "component",
-        "responsibility": "מציג שם משתמש, Avatar, כפתורי ניווט",
-        "related_area": "layout",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 16
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "AuthForm",
-        "kind": "component",
-        "responsibility": "קומפוננטה גנרית ל-login ו-register",
-        "related_area": "authentication",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 24
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "AdminSidebar",
-        "kind": "component",
-        "responsibility": "סייד בר למנהל מערכת",
-        "related_area": "layout",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 32
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "AdminAddStatus",
-        "kind": "component",
-        "responsibility": "הוספת סטטוס",
-        "related_area": "admin settings",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 40
-        },
-        "observed_at": "2026-03-12T11:00:38.931215+00:00"
-      },
-      {
-        "name": "AdminAddPriority",
-        "kind": "component",
-        "responsibility": "הוספת עדיפות",
-        "related_area": "admin settings",
-        "tags": [],
-        "source": {
-          "tool": "claude_code",
-          "file": ".claude/claude_capabilities.md",
-          "section": "2/3",
-          "line": 40
         },
         "observed_at": "2026-03-12T11:00:38.931215+00:00"
       }
@@ -2180,52 +1499,6 @@
           "tool": "windsurf",
           "file": ".windsurf/master_spec.md",
           "section": "Sensitive Areas",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "Ticket Creation Flow",
-        "summary": "Create a new ticket and assign it to an agent.",
-        "steps": [
-          "User fills out the ticket form (title, description, priority).",
-          "Form data is validated and submitted to the server.",
-          "Server creates a new ticket and assigns it to an available agent."
-        ],
-        "related_components": [
-          "TicketForm"
-        ],
-        "related_endpoints": [
-          "POST /tickets"
-        ],
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
-          "line": 1
-        },
-        "observed_at": "2026-03-12T11:00:38.978835+00:00"
-      },
-      {
-        "name": "User Registration Flow",
-        "summary": "Register a new user and assign them a role.",
-        "steps": [
-          "User provides registration details (name, email, password).",
-          "Server validates the data and creates a new user.",
-          "User is assigned a default role (e.g., agent, admin)."
-        ],
-        "related_components": [
-          "UserForm"
-        ],
-        "related_endpoints": [
-          "POST /users"
-        ],
-        "tags": [],
-        "source": {
-          "tool": "windsurf",
-          "file": ".windsurf/master_spec.md",
-          "section": "Future Roadmap",
           "line": 1
         },
         "observed_at": "2026-03-12T11:00:38.978835+00:00"

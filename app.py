@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 import gradio as gr
 
@@ -11,6 +12,9 @@ init_llamaindex_settings()
 
 from llama_index.core import Settings
 from llama_index.core.llms import ChatMessage, MessageRole
+from llama_index.core.workflow import WorkflowTimeoutError
+
+logger = logging.getLogger(__name__)
 
 
 def _safe_str(v) -> str:
@@ -19,24 +23,29 @@ def _safe_str(v) -> str:
     return str(v).strip()
 
 
+def _content_to_text(content) -> str:
+    """ב-Gradio 6 התוכן הוא רשימת חלקים; בגרסאות קודמות מחרוזת."""
+    if isinstance(content, list):
+        return "\n".join(filter(None, (_content_to_text(part) for part in content)))
+    if isinstance(content, dict):
+        return _safe_str(content.get("text"))
+    return _safe_str(content)
+
+
 def _history_to_text(history, max_turns: int = 4) -> str:
-    if not history:
-        return ""
+    pairs = []
+    for item in history or []:
+        if isinstance(item, dict):
+            pairs.append((item.get("role"), _content_to_text(item.get("content"))))
+        elif isinstance(item, (list, tuple)) and len(item) == 2:
+            pairs += [("user", _safe_str(item[0])), ("assistant", _safe_str(item[1]))]
 
     rows = []
-    trimmed = history[-max_turns:]
-
-    for item in trimmed:
-        if isinstance(item, (list, tuple)) and len(item) == 2:
-            user_msg = _safe_str(item[0])
-            assistant_msg = _safe_str(item[1])
-
-            if user_msg:
-                rows.append(f"User: {user_msg}")
-            if assistant_msg:
-                rows.append(f"Assistant: {assistant_msg}")
-
-    return "\n".join(rows).strip()
+    for role, text in pairs[-2 * max_turns:]:
+        text = text.split("מקורות:")[0].strip()[:1200]
+        if text:
+            rows.append(f"{'User' if role == 'user' else 'Assistant'}: {text}")
+    return "\n".join(rows)
 
 
 def _extract_text_from_llm_response(resp) -> str:
@@ -124,9 +133,13 @@ async def _chat_decision(message: str, history) -> dict:
   - תמשיך
   - תנסה שוב
   - התכוונתי ל...
+  - ומה לגבי admin?
+  - תפרט על השני
 - בחרי "search" אם זו כבר שאלה עצמאית וברורה על הפרויקט או התיעוד.
 - אם action הוא "reply_direct", כתבי reply קצר, טבעי, ורק בעברית.
 - אם action הוא "rewrite_and_search", rewritten_query חייב להיות שאלה עצמאית וברורה בעברית.
+- ב-rewritten_query פתרי כינויים והפניות ("זה", "השני") לפי ההיסטוריה, ושמרי במדויק שמות טכניים, נתיבים ומונחים באנגלית.
+- אם יש ספק אם מדובר בשאלה, בחרי "search" ולא "reply_direct".
 - אם action הוא "search", אפשר להחזיר את ההודעה כמו שהיא או לנסח אותה מעט יותר ברור.
 - אל תעני על שאלת הפרויקט עצמה בתוך השלב הזה.
 - אל תכתבי שום דבר מלבד JSON תקין.
@@ -179,7 +192,8 @@ async def _chat_decision(message: str, history) -> dict:
         if action == "reply_direct" and not reply:
             reply = "בשמחה 🙂"
 
-        if action in {"rewrite_and_search", "search"} and not rewritten_query:
+        # שאלה עצמאית נשלחת כלשונה, כדי שניסוח מחדש לא ישנה את משמעותה
+        if action == "search" or not rewritten_query:
             rewritten_query = message
 
         return {
@@ -188,7 +202,8 @@ async def _chat_decision(message: str, history) -> dict:
             "rewritten_query": rewritten_query,
         }
 
-    except Exception:
+    except Exception as e:
+        logger.warning("Chat decision failed, searching as-is: %r", e)
         return {
             "action": "search",
             "reply": "",
@@ -211,11 +226,12 @@ async def chat_fn(message, history):
         result = await project_workflow.run(query=query)
         return str(result)
 
-    except TimeoutError:
+    except (TimeoutError, WorkflowTimeoutError):
         return "⏱️ המערכת לקחה יותר מדי זמן. נסי לנסח שוב בקצרה או כהמשך ברור יותר."
 
     except Exception as e:
-        return f"⚠️ שגיאה: {e}"
+        logger.exception("Chat failed: %r", e)
+        return "⚠️ אירעה שגיאה פנימית. הפרטים מופיעים בחלון שבו רצה המערכת."
 
 
 demo = gr.ChatInterface(
@@ -234,4 +250,5 @@ demo = gr.ChatInterface(
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING)
     demo.launch()

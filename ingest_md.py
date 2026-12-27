@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-import os
-import re
 import hashlib
+import os
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable, List, Tuple, Optional
+from typing import List, Optional
 
 from dotenv import load_dotenv
 from pinecone import Pinecone
 
 from llama_index.core import Settings, StorageContext, VectorStoreIndex
-from llama_index.core.schema import Document
-from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.schema import TextNode
 from llama_index.vector_stores.pinecone import PineconeVectorStore
 from llama_index.embeddings.cohere import CohereEmbedding
+
+from doc_search import find_md_files, load_sections
 
 
 # =========================
@@ -33,17 +33,6 @@ class IngestConfig:
 
     embed_model_name: str = os.getenv("COHERE_EMBED_MODEL", "embed-multilingual-v3.0")
 
-    # Chunking
-    chunk_size: int = int(os.getenv("CHUNK_SIZE", "900"))
-    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "120"))
-
-    # Which folders to scan (edit defaults to your project paths)
-    # You can also pass folders via env var MD_ROOTS separated by ;
-    md_roots: str = os.getenv("MD_ROOTS", "")
-
-    # Optional: only include these extensions
-    exts: Tuple[str, ...] = (".md",)
-
 
 CFG = IngestConfig()
 
@@ -51,68 +40,15 @@ CFG = IngestConfig()
 # =========================
 # Helpers
 # =========================
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def content_hash(path: Path) -> str:
+    """hash של תוכן המסמך, זהה בכל מערכת הפעלה (בלי תלות ב-CRLF/LF)."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def iso_mtime(path: Path) -> str:
     ts = path.stat().st_mtime
     return datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
-
-
-def guess_tool_from_path(p: Path) -> str:
-    """
-    "tool" = איזה כלי יצר/שמר את הקובץ.
-    אנחנו מנחשים לפי שמות תיקיות נפוצות.
-    אם תרצי, אפשר לעדכן את החוקים פה בקלות.
-    """
-    lowered_parts = [part.lower() for part in p.parts]
-
-    # Cursor
-    if ".cursor" in lowered_parts or "cursor" in lowered_parts:
-        return "cursor"
-
-    # Claude Code
-    if ".claude" in lowered_parts or "claude" in lowered_parts:
-        return "claude_code"
-
-    # Kiro
-    if ".kiro" in lowered_parts or "kiro" in lowered_parts:
-        return "kiro"
-
-    # WindSurf (NEW)
-    if ".windsurf" in lowered_parts or "windsurf" in lowered_parts:
-        return "windsurf"
-
-    return "unknown_tool"
-
-
-def extract_first_heading(md_text: str) -> str:
-    """
-    כותרת ראשונה (# ...) אם קיימת — עוזר מאוד לשלב ג' ולניווט.
-    """
-    m = re.search(r"^\s*#\s+(.+)\s*$", md_text, flags=re.MULTILINE)
-    return (m.group(1).strip() if m else "")
-
-
-def find_md_files(roots: Iterable[Path], exts: Tuple[str, ...]) -> List[Path]:
-    out: List[Path] = []
-    for root in roots:
-        if not root.exists():
-            continue
-        for p in root.rglob("*"):
-            if p.is_file() and p.suffix.lower() in exts:
-                out.append(p)
-    return out
-
-
-def read_text_file(path: Path) -> str:
-    # utf-8 is common for md. errors="replace" prevents crashes.
-    return path.read_text(encoding="utf-8", errors="replace")
 
 
 # =========================
@@ -143,59 +79,31 @@ def get_vector_store() -> PineconeVectorStore:
 # =========================
 # Ingestion
 # =========================
-def build_documents(md_paths: List[Path]) -> List[Document]:
-    docs: List[Document] = []
+def build_nodes(md_paths: List[Path]) -> List[TextNode]:
+    """node לכל סעיף במסמך. ה-ID קבוע, כך שהרצה חוזרת מעדכנת ולא משכפלת."""
+    nodes: List[TextNode] = []
     for p in md_paths:
-        text = read_text_file(p).strip()
-        if not text:
-            continue
-
-        tool = guess_tool_from_path(p)
-        file_hash = sha256_file(p)
-        heading = extract_first_heading(text)
-
-        docs.append(
-            Document(
-                text=text,
-                metadata={
-                    "tool": tool,
-                    "file_path": str(p.resolve()),
-                    "file_name": p.name,
-                    "last_modified": iso_mtime(p),
-                    "file_hash": f"sha256:{file_hash}",
-                    "heading": heading,
-                    "ext": p.suffix.lower(),
-                },
-                # doc_id helps keep references stable (good practice)
-                doc_id=str(p.resolve()),
+        doc_hash = content_hash(p)
+        for section in load_sections([p]):
+            metadata = {
+                "tool": section.tool,
+                "file_path": section.file,
+                "file_name": p.name,
+                "last_modified": iso_mtime(p),
+                "content_hash": doc_hash,
+                "heading": section.heading,
+                "chunk_index": section.index,
+            }
+            nodes.append(
+                TextNode(
+                    id_=f"{doc_hash}::section::{section.index}",
+                    text=section.content,
+                    metadata=metadata,
+                    # הכותרות כבר בתוך הטקסט; נתיבים ו-hash רק מוסיפים רעש ל-embedding
+                    excluded_embed_metadata_keys=list(metadata),
+                    excluded_llm_metadata_keys=list(metadata),
+                )
             )
-        )
-    return docs
-
-
-def chunk_documents(docs: List[Document]) -> List:
-    splitter = SentenceSplitter(
-        chunk_size=CFG.chunk_size,
-        chunk_overlap=CFG.chunk_overlap,
-    )
-    nodes = splitter.get_nodes_from_documents(docs)
-
-    # Give each node a stable ID so reruns do upsert instead of duplicates.
-    # ID = file_hash + chunk_index (per file)
-    per_file_counter = {}
-    for n in nodes:
-        md = n.metadata or {}
-        file_hash = md.get("file_hash", "sha256:unknown")
-        per_file_counter.setdefault(file_hash, 0)
-        idx = per_file_counter[file_hash]
-        per_file_counter[file_hash] += 1
-
-        # LlamaIndex node id field is id_ (stable across versions)
-        n.id_ = f"{file_hash}::chunk::{idx}"
-
-        # keep chunk_index for later debug / extraction
-        n.metadata["chunk_index"] = idx
-
     return nodes
 
 
@@ -222,40 +130,17 @@ def index_nodes_with_vectorstoreindex(nodes: List, vector_store: PineconeVectorS
     return len(nodes)
 
 
-def parse_roots() -> List[Path]:
-    # roots can be passed via env MD_ROOTS: "C:\proj\.cursor;C:\proj\.claude"
-    if CFG.md_roots.strip():
-        parts = [p.strip() for p in CFG.md_roots.split(";") if p.strip()]
-        return [Path(p) for p in parts]
-
-    # Default guess (edit these to your actual project folders)
-    # If you don't want defaults: set MD_ROOTS in .env.
-    return [
-        Path(".cursor"),
-        Path(".claude"),
-        Path(".kiro"),
-        Path(".windsurf"),
-        Path("."),  # fallback: scan current repo
-    ]
-
-
 def main() -> None:
-    roots = parse_roots()
-    print("🔎 Scanning roots:")
-    for r in roots:
-        print(" -", r)
-
-    md_files = find_md_files(roots, CFG.exts)
-    print(f"\n📄 Found {len(md_files)} markdown files")
+    md_files = find_md_files()
+    print(f"📄 Found {len(md_files)} markdown files")
+    for p in md_files:
+        print(" -", p)
 
     init_embedder()
     vector_store = get_vector_store()
 
-    docs = build_documents(md_files)
-    print(f"📦 Loaded {len(docs)} documents (non-empty)")
-
-    nodes = chunk_documents(docs)
-    print(f"✂️  Created {len(nodes)} chunks")
+    nodes = build_nodes(md_files)
+    print(f"✂️  Created {len(nodes)} sections")
 
     indexed = index_nodes_with_vectorstoreindex(nodes, vector_store)
 

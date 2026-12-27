@@ -23,7 +23,7 @@ def get_embed_model_name() -> str:
 
 
 def get_llm_model_name() -> str:
-    return (os.getenv("COHERE_LLM_MODEL") or "command-r-08-2024").strip()
+    return (os.getenv("COHERE_LLM_MODEL") or "command-a-03-2025").strip()
 
 
 def init_llamaindex_settings() -> None:
@@ -36,7 +36,7 @@ def init_llamaindex_settings() -> None:
     cohere_key = _require("COHERE_API_KEY")
     embed_model = get_embed_model_name()
     llm_model = get_llm_model_name()
-    temperature = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+    temperature = float(os.getenv("LLM_TEMPERATURE", "0"))
 
     Settings.embed_model = CohereEmbedding(
         api_key=cohere_key,

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import time
 import traceback
 from dataclasses import dataclass
@@ -17,16 +18,16 @@ from llama_index.core import Settings
 from llama_index.core.llms import ChatMessage, MessageRole
 from llama_index.llms.cohere import Cohere
 
+from doc_search import find_md_files, guess_tool, words
+
 load_dotenv()
 
 
 @dataclass(frozen=True)
 class Cfg:
-    md_roots: str = os.getenv("MD_ROOTS", ".claude;.windsurf")
     out_file: str = os.getenv("EXTRACT_OUT_FILE", "extracted_items.json")
-    max_files: int = int(os.getenv("EXTRACT_MAX_FILES", "200"))
     max_chars_per_file: int = int(os.getenv("EXTRACT_MAX_CHARS_PER_FILE", "80000"))
-    cohere_model: str = os.getenv("COHERE_LLM_MODEL", "command-r-08-2024")
+    cohere_model: str = os.getenv("COHERE_LLM_MODEL", "command-a-03-2025")
     timeout: int = int(os.getenv("COHERE_TIMEOUT", "180"))
     max_retries: int = int(os.getenv("EXTRACT_LLM_RETRIES", "3"))
     retry_sleep_sec: float = float(os.getenv("EXTRACT_LLM_RETRY_SLEEP", "2"))
@@ -116,7 +117,10 @@ SYSTEM = """את/ה מסייע/ת לחלץ מידע מובנה מתוך קבצי
 - "changes" כוללים גם שינויי schema, rename, add/remove field, refactor חשוב, breaking change, migration, update to DB/API/model.
 - "components" כוללים components, pages, hooks, contexts, services, controllers, repositories, guards, middleware, reducers, forms.
 - "flows" כוללים תהליכים כמו login, register, create ticket, auth flow, navigation flow, dashboard flow, role/permission flow.
-- endpoint חייב לכלול method תקין ו-path שמתחיל ב-/.
+- "changes" הם רק שינויים שכבר בוצעו. תוכניות עתידיות (Roadmap / Future) אינן changes ואינן decisions.
+- אל תסיק/י flow או component שלא מתוארים בטקסט במפורש.
+- endpoint חייב לכלול method תקין ו-path שמתחיל ב-/, ושניהם חייבים להופיע יחד בטקסט.
+- נתיבי דפים בצד הלקוח (Routing, למשל /login או /dashboard) אינם endpoints.
 - אם יש הנחיה לגבי RTL / direction: rtl / right-to-left – החזר/י rule מתאים.
 - section צריך להיות heading אם אפשר, ולא סתם "chunk".
 - line יכול להיות משוער אם אין דרך מדויקת.
@@ -131,37 +135,6 @@ USER_TMPL = (
     "חלץ/י אך ורק מידע שמופיע בטקסט הזה.\n"
     "החזר/י JSON בלבד."
 )
-
-
-def parse_roots() -> List[Path]:
-    parts = [p.strip() for p in (CFG.md_roots or "").split(";") if p.strip()]
-    return [Path(p) for p in parts] if parts else [Path(".")]
-
-
-def find_md_files(roots: List[Path]) -> List[Path]:
-    out: List[Path] = []
-    for r in roots:
-        if not r.exists():
-            continue
-        for p in r.rglob("*.md"):
-            if p.is_file():
-                out.append(p)
-                if len(out) >= CFG.max_files:
-                    return out
-    return out
-
-
-def guess_tool(path: Path) -> str:
-    parts = [x.lower() for x in path.parts]
-    if ".cursor" in parts or "cursor" in parts:
-        return "cursor"
-    if ".claude" in parts or "claude" in parts:
-        return "claude_code"
-    if ".windsurf" in parts or "windsurf" in parts:
-        return "windsurf"
-    if ".kiro" in parts or "kiro" in parts:
-        return "kiro"
-    return "unknown_tool"
 
 
 def sha256_text(text: str) -> str:
@@ -281,9 +254,14 @@ def _ensure_source(it: Dict[str, Any], tool: str, file_str: str, section_hint: s
     it["source"] = src
 
 
+def endpoint_key(it: Dict[str, Any]) -> tuple:
+    """method + path, כאשר :id ו-:ticketId נחשבים לאותו פרמטר."""
+    path = re.sub(r":\w+|\{\w+\}", ":param", safe_str(it.get("path")).rstrip("/"))
+    return safe_str(it.get("method")).upper(), path
+
+
 def normalize_endpoints(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
-    seen = set()
+    by_key: Dict[tuple, Dict[str, Any]] = {}
 
     for it in items:
         if not isinstance(it, dict):
@@ -291,27 +269,19 @@ def normalize_endpoints(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
         method = safe_str(it.get("method")).upper()
         path = safe_str(it.get("path"))
-
-        if method not in VALID_METHODS:
-            continue
-        if not path.startswith("/"):
-            continue
-        if " " in path:
+        if method not in VALID_METHODS or not path.startswith("/") or " " in path:
             continue
 
         it["method"] = method
         it["path"] = path
-        it["resource"] = safe_str(it.get("resource"))
-        it["purpose"] = safe_str(it.get("purpose"))
-        it["auth_required"] = safe_str(it.get("auth_required"))
+        for field in ("resource", "purpose", "auth_required"):
+            it[field] = safe_str(it.get(field))
 
-        sig = (method, path)
-        if sig in seen:
-            continue
-        seen.add(sig)
-        out.append(it)
+        kept = by_key.setdefault(endpoint_key(it), it)
+        for field in ("resource", "purpose", "auth_required"):
+            kept[field] = kept[field] or it[field]
 
-    return out
+    return list(by_key.values())
 
 
 def inject_rtl_rule_if_present(text: str, tool: str, file_str: str, section_hint: str) -> Dict[str, Any] | None:
@@ -327,29 +297,19 @@ def inject_rtl_rule_if_present(text: str, tool: str, file_str: str, section_hint
 
 
 def inject_warning_items_from_text(text: str, tool: str, file_str: str, section_hint: str) -> List[Dict[str, Any]]:
+    """רק אזהרות מפורשות. כותרות, שורות טבלה והרשאות רגילות (admin only) אינן אזהרה."""
     out: List[Dict[str, Any]] = []
-    lines = [ln.strip("-* \t") for ln in text.splitlines() if ln.strip()]
-    patterns = [
-        r"\bdo not touch\b",
-        r"\bdo not change\b",
-        r"\bsensitive\b",
-        r"\bcritical\b",
-        r"\brisky\b",
-        r"\bfragile\b",
-        r"\bprotected\b",
-        r"\bguard(ed)?\b",
-        r"\badmin only\b",
-        r"\brestricted\b",
-        r"\bdon't modify\b",
-    ]
-    for ln in lines:
-        low = ln.lower()
-        if any(re.search(p, low) for p in patterns):
+    pattern = r"\b(do not (touch|change|modify)|don't (touch|change|modify)|sensitive|critical|risky|fragile)\b"
+    for raw in text.splitlines():
+        ln = raw.strip()
+        if not ln or ln.startswith(("#", "|", "```")):
+            continue
+        if re.search(pattern, ln, flags=re.IGNORECASE):
             out.append(
                 {
                     "area": section_hint or "general",
-                    "message": ln[:250],
-                    "severity": "high" if any(x in low for x in ["critical", "sensitive", "do not touch", "do not change"]) else "medium",
+                    "message": ln.strip("-* \t")[:250],
+                    "severity": "high",
                     "source": {"tool": tool, "file": file_str, "section": section_hint or "auto-detected", "line": 1},
                 }
             )
@@ -357,28 +317,82 @@ def inject_warning_items_from_text(text: str, tool: str, file_str: str, section_
 
 
 def inject_endpoints_from_text(text: str, tool: str, file_str: str, section_hint: str) -> List[Dict[str, Any]]:
+    """מזהה endpoints בלי LLM: שורות `GET /x` - תיאור, ושורות טבלה | תיאור | GET | `/x` |."""
     out: List[Dict[str, Any]] = []
-    seen = set()
+    section = group = section_hint
+    methods = "|".join(sorted(VALID_METHODS))
 
-    for match in re.finditer(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[A-Za-z0-9_\-\/:{}]+)", text, flags=re.IGNORECASE):
-        method = match.group(1).upper()
-        path = match.group(2).strip()
-        sig = (method, path)
-        if sig in seen:
+    for line_no, line in enumerate(text.splitlines(), 1):
+        ln = line.strip()
+        heading = re.match(r"#{1,6}\s+(.+)$", ln)
+        bold = re.match(r"\*\*(.+?)\*\*$", ln)
+        if heading:
+            section = group = heading.group(1).strip()
             continue
-        seen.add(sig)
+        if bold:
+            group = bold.group(1).strip()
+            continue
+
+        m = re.search(rf"\b({methods})\b[\s`|]+(/[\w\-/:{{}}]*)", ln)
+        if not m:
+            continue
+        if ln.startswith("|"):
+            purpose = ln.strip("|").split("|")[0].strip(" `")
+        else:
+            purpose = ln[m.end():].strip(" `-–—:")
         out.append(
             {
-                "method": method,
-                "path": path,
-                "resource": "",
-                "purpose": "",
-                "auth_required": "",
-                "source": {"tool": tool, "file": file_str, "section": section_hint or "auto-detected", "line": 1},
+                "method": m.group(1),
+                "path": m.group(2),
+                "resource": re.sub(r"\s*\(.*?\)", "", group),
+                "purpose": purpose,
+                "auth_required": "admin only" if "admin only" in group.lower() else "",
+                "source": {"tool": tool, "file": file_str, "section": section, "line": line_no},
             }
         )
 
     return out
+
+
+def drop_ungrounded(items: Dict[str, List[Dict[str, Any]]], texts: Dict[str, str]) -> Dict[str, List[Dict[str, Any]]]:
+    """מסיר פריטים שה-LLM הסיק ואינם כתובים בתיעוד, או שסווגו לסוג הלא נכון."""
+    everything = "\n".join(texts.values())
+    known_words = set(words(everything))
+    real_endpoints = {
+        endpoint_key(e) for t in texts.values() for e in inject_endpoints_from_text(t, "", "", "")
+    }
+
+    def section(it: Dict[str, Any]) -> str:
+        return safe_str((it.get("source") or {}).get("section")).lower()
+
+    def base_name(name: Any) -> str:
+        return re.sub(r"\.tsx?$", "", safe_str(name))
+
+    def exists(name: Any) -> bool:
+        parts = re.findall(r"[a-z0-9\u0590-\u05FF]+", base_name(name).lower())
+        return bool(parts) and all(p in known_words for p in parts)
+
+    components: Dict[str, Dict[str, Any]] = {}
+    for it in items.get("components", []):
+        if not exists(it.get("name")):
+            continue
+        it["name"] = base_name(it["name"])
+        kept = components.setdefault(it["name"], it)
+        extra = safe_str(it.get("responsibility"))
+        if kept is not it and extra and extra not in safe_str(kept.get("responsibility")):
+            kept["responsibility"] = f"{safe_str(kept.get('responsibility'))}; {extra}".strip("; ")
+
+    return {
+        **items,
+        "endpoints": [e for e in items.get("endpoints", []) if endpoint_key(e) in real_endpoints],
+        "components": list(components.values()),
+        "flows": [
+            f for f in items.get("flows", [])
+            if all(exists(c) for c in f.get("related_components") or [])
+        ],
+        "changes": [c for c in items.get("changes", []) if not re.search(r"future|roadmap|עתיד", section(c))],
+        "rules": [r for r in items.get("rules", []) if "database schema" not in safe_str(r.get("scope")).lower()],
+    }
 
 
 def merge_chunk_results(results: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
@@ -398,7 +412,7 @@ def merge_chunk_results(results: List[Dict[str, Any]]) -> Dict[str, List[Dict[st
         src = it.get("source") if isinstance(it.get("source"), dict) else {}
         return (
             cat,
-            safe_str(it.get("title") or it.get("name") or it.get("rule") or it.get("message") or it.get("summary") or it.get("path")),
+            endpoint_key(it) if cat == "endpoints" else safe_str(it.get("title") or it.get("name") or it.get("rule") or it.get("message") or it.get("summary") or it.get("path")),
             safe_str(src.get("file")),
             safe_str(src.get("section")),
         )
@@ -421,6 +435,44 @@ def merge_chunk_results(results: List[Dict[str, Any]]) -> Dict[str, List[Dict[st
 
     merged["endpoints"] = normalize_endpoints(merged["endpoints"])
     return merged
+
+
+def refresh_existing() -> None:
+    """עדכון extracted_items.json בלי LLM: endpoints מחדש מהמסמכים, וניקוי פריטים לא מבוססים."""
+    path = Path(CFG.out_file)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    items = payload["items"]
+    observed: Dict[str, str] = {}
+
+    for lst in items.values():
+        for it in lst:
+            src = it.setdefault("source", {})
+            src["file"] = safe_str(src.get("file")).replace("\\", "/")
+            observed.setdefault(src["file"], safe_str(it.get("observed_at")))
+
+    texts: Dict[str, str] = {}
+    fresh_endpoints: List[Dict[str, Any]] = []
+    for p in find_md_files():
+        file_str = p.as_posix()
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        texts[file_str] = text
+        title = extract_first_heading(text)
+        # אזהרות שזוהו אוטומטית בגרסה קודמת מסומנות בכותרת המסמך כ-area
+        items["warnings"] = [
+            w for w in items["warnings"] if not (w["source"]["file"] == file_str and w.get("area") == title)
+        ]
+        found = inject_endpoints_from_text(text, guess_tool(p), file_str, title)
+        new_items = found + inject_warning_items_from_text(text, guess_tool(p), file_str, title)
+        for it in new_items:
+            it["observed_at"] = observed.get(file_str) or iso_from_mtime(p)
+        fresh_endpoints.extend(found)
+        items["warnings"].extend(new_items[len(found):])
+
+    items["endpoints"] = fresh_endpoints
+    payload["items"] = drop_ungrounded(merge_chunk_results([items]), texts)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    for cat, lst in payload["items"].items():
+        print(f" - {cat}: {len(lst)}")
 
 
 def normalize_categories(raw: Dict[str, Any], tool: str, file_str: str, section_hint: str) -> Dict[str, List[Dict[str, Any]]]:
@@ -577,12 +629,9 @@ def call_llm_extract(tool: str, file_path: str, section_hint: str, chunk_label: 
 def main() -> None:
     _init_llm()
 
-    roots = parse_roots()
-    print("🔎 Scanning roots:")
-    for r in roots:
-        print(" -", str(r))
-
-    md_files = find_md_files(roots)
+    md_files = find_md_files()
+    failed: List[str] = []
+    texts: Dict[str, str] = {}
     print(f"📄 Found {len(md_files)} markdown files")
 
     merged: Dict[str, List[Dict[str, Any]]] = {
@@ -607,7 +656,8 @@ def main() -> None:
                 text = text[:CFG.max_chars_per_file]
 
             tool = guess_tool(p)
-            file_str = str(p)
+            file_str = p.as_posix()
+            texts[file_str] = text
             observed_at = iso_from_mtime(p)
             section_hint = extract_first_heading(text)
 
@@ -636,10 +686,9 @@ def main() -> None:
             merged_file["warnings"].extend(
                 inject_warning_items_from_text(text, tool, file_str, section_hint)
             )
-            merged_file["endpoints"].extend(
-                inject_endpoints_from_text(text, tool, file_str, section_hint)
+            merged_file["endpoints"] = normalize_endpoints(
+                inject_endpoints_from_text(text, tool, file_str, section_hint) + merged_file["endpoints"]
             )
-            merged_file["endpoints"] = normalize_endpoints(merged_file["endpoints"])
 
             for cat, lst in merged_file.items():
                 for it in lst:
@@ -662,8 +711,13 @@ def main() -> None:
         except Exception as e:
             print(f"⚠️ Failed to process {p}: {repr(e)}")
             traceback.print_exc()
+            failed.append(str(p))
 
-    merged = merge_chunk_results([merged])
+    if failed:
+        # לא דורסים קובץ תקין בתוצאה חלקית
+        raise SystemExit(f"❌ החילוץ נכשל עבור: {', '.join(failed)}. {CFG.out_file} לא עודכן.")
+
+    merged = drop_ungrounded(merge_chunk_results([merged]), texts)
 
     payload = {
         "schema_version": "1.1",
@@ -683,4 +737,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--refresh" in sys.argv:
+        refresh_existing()
+    else:
+        main()

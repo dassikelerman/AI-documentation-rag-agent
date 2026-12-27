@@ -9,8 +9,11 @@ from config import init_llamaindex_settings
 init_llamaindex_settings()
 
 from llama_index.core import StorageContext, VectorStoreIndex
-from llama_index.core.response_synthesizers import get_response_synthesizer
+from llama_index.core.vector_stores import FilterOperator, MetadataFilter, MetadataFilters
 from llama_index.vector_stores.pinecone import PineconeVectorStore
+
+from doc_search import find_md_files
+from ingest_md import content_hash
 
 
 load_dotenv()
@@ -60,23 +63,16 @@ def get_index() -> VectorStoreIndex:
     return _INDEX
 
 
-def build_retriever(top_k: int = 8):
-    index = get_index()
-    return index.as_retriever(similarity_top_k=max(1, int(top_k)))
+def retrieve_sections(query: str, top_k: int = 8):
+    """חיפוש וקטורי, רק בקטעים ששייכים לגרסה הנוכחית של המסמכים.
 
-
-def build_synthesizer():
-    return get_response_synthesizer(
-        response_mode=os.getenv("RESPONSE_MODE", "compact")
+    קטעים ישנים שנשארו ב-Pinecone (גרסה קודמת, README, כפילויות) מסוננים.
+    """
+    hashes = [content_hash(p) for p in find_md_files()]
+    if not hashes:
+        return []
+    filters = MetadataFilters(
+        filters=[MetadataFilter(key="content_hash", value=hashes, operator=FilterOperator.IN)]
     )
-
-
-def answer_query(query: str, top_k: int = 8) -> str:
-    retriever = build_retriever(top_k=top_k)
-    nodes = retriever.retrieve(query)
-
-    synth = get_response_synthesizer(
-        response_mode=os.getenv("RESPONSE_MODE", "compact")
-    )
-    resp = synth.synthesize(query=query, nodes=nodes)
-    return str(resp)
+    retriever = get_index().as_retriever(similarity_top_k=max(1, int(top_k)), filters=filters)
+    return retriever.retrieve(query)

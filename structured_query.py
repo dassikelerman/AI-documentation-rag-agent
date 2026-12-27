@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
@@ -15,7 +15,7 @@ from llama_index.llms.cohere import Cohere
 
 load_dotenv()
 
-EXTRACTED_JSON_PATH = os.getenv("EXTRACT_OUT_FILE", "extracted_items.json")
+logger = logging.getLogger(__name__)
 
 ALLOWED_KINDS = {
     "auto",
@@ -172,7 +172,7 @@ def _coerce_intent(intent: Any) -> str:
 
 def _coerce_retrieval_mode(mode: Any) -> str:
     m = safe_str(mode).lower()
-    return m if m in ALLOWED_RETRIEVAL_MODES else "hybrid"
+    return m if m in ALLOWED_RETRIEVAL_MODES else ""  # ריק: li_router יכריע
 
 
 def _coerce_answer_mode(mode: Any) -> str:
@@ -258,71 +258,21 @@ def _fallback_detect_intent(question: str) -> tuple[str, bool, Optional[int], st
     return "find_relevant", True, None, "hybrid"
 
 
-def _load_corpus() -> Dict[str, List[str]]:
-    path = Path(EXTRACTED_JSON_PATH)
-    if not path.exists():
-        return {k: [] for k in ALLOWED_KINDS if k != "auto"}
-
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return {k: [] for k in ALLOWED_KINDS if k != "auto"}
-
-    items = payload.get("items") or {}
-    corpus: Dict[str, List[str]] = {}
-
-    for kind in [k for k in ALLOWED_KINDS if k != "auto"]:
-        texts: List[str] = []
-        for it in items.get(kind, []) or []:
-            if isinstance(it, dict):
-                texts.append(json.dumps(it, ensure_ascii=False))
-        corpus[kind] = texts
-
-    return corpus
+# סוג מפורש בשאלה. בלי מילה כזו נשארים ב-auto ומחפשים בכל הסוגים, במקום לנחש.
+_KIND_HINTS = [
+    ("endpoints", r"endpoint|\bapi\b|אנדפוינט|נקודות קצה|נקודת קצה"),
+    ("warnings", r"warning|sensitive|risk|אזהר|רגיש|סיכו|בעיית|מגבלות"),
+    ("decisions", r"decision|החלט"),
+    ("changes", r"\bchange|שינוי|שינויים|השתנה"),
+    ("components", r"component|קומפוננט|רכיב"),
+    ("rules", r"\brule|guideline|convention|כללים|הנחי|מוסכמ"),
+    ("flows", r"\bflow|תהליך|תהליכ|זרימ|שלבי"),
+]
 
 
-_CORPUS = _load_corpus()
-
-
-def _kind_score(kind: str, terms: List[str]) -> int:
-    texts = _CORPUS.get(kind, [])
-    if not texts:
-        return 0
-
-    joined = "\n".join(texts).lower()
-    score = 0
-
-    for t in terms:
-        if t in joined:
-            score += 10
-            if f" {t} " in f" {joined} ":
-                score += 2
-            if f"/{t}" in joined:
-                score += 2
-
-    return score
-
-
-def _best_kind_from_corpus(terms: List[str], intent: str) -> str:
-    scores = {kind: _kind_score(kind, terms) for kind in [k for k in ALLOWED_KINDS if k != "auto"]}
-
-    if intent == "explain_flow":
-        scores["flows"] += 8
-        scores["components"] += 5
-
-    if intent == "relation_lookup":
-        scores["components"] += 6
-        scores["flows"] += 5
-        scores["endpoints"] += 4
-
-    best_kind = max(scores, key=scores.get) if scores else "auto"
-    if scores.get(best_kind, 0) <= 0:
-        if intent == "explain_flow":
-            return "flows"
-        if intent == "relation_lookup":
-            return "components"
-        return "auto"
-    return best_kind
+def _kind_from_question(question: str) -> str:
+    q = safe_str(question).lower()
+    return next((kind for kind, pattern in _KIND_HINTS if re.search(pattern, q)), "auto")
 
 
 def _normalize_plan(raw: Dict[str, Any], question: str) -> StructuredQueryPlan:
@@ -334,18 +284,16 @@ def _normalize_plan(raw: Dict[str, Any], question: str) -> StructuredQueryPlan:
     want_explanation = bool(raw.get("want_explanation", False))
     strict_kind = bool(raw.get("strict_kind", False))
 
-    entities = _dedupe([safe_str(x) for x in raw.get("entities", [])], limit=10)
-    concepts = _dedupe([safe_str(x) for x in raw.get("concepts", [])], limit=10)
-    text_must = _dedupe([safe_str(x) for x in raw.get("text_must", [])], limit=10)
-    text_any = _dedupe([safe_str(x) for x in raw.get("text_any", [])], limit=20)
+    entities = _dedupe([safe_str(x) for x in (raw.get("entities") or [])], limit=10)
+    concepts = _dedupe([safe_str(x) for x in (raw.get("concepts") or [])], limit=10)
+    text_must = _dedupe([safe_str(x) for x in (raw.get("text_must") or [])], limit=10)
+    text_any = _dedupe([safe_str(x) for x in (raw.get("text_any") or [])], limit=20)
 
     if not text_any:
         text_any = _dedupe(_tokenize(question), limit=20)
 
     if kind == "auto":
-        corpus_kind = _best_kind_from_corpus(text_any + concepts + entities, intent)
-        if corpus_kind != "auto":
-            kind = corpus_kind
+        kind = _kind_from_question(question)
 
     fields = raw.get("fields")
     if not isinstance(fields, list):
@@ -399,7 +347,7 @@ def _get_llm() -> Optional[Cohere]:
 
         return Cohere(
             api_key=api_key,
-            model=os.getenv("COHERE_LLM_MODEL", "command-r-plus-08-2024"),
+            model=os.getenv("COHERE_LLM_MODEL", "command-a-03-2025"),
             timeout=int(os.getenv("COHERE_TIMEOUT", "180")),
         )
     except Exception:
@@ -456,17 +404,22 @@ Rules:
 9. Use relation_lookup for questions about what is related to what, who uses what, what belongs to what, or which items are connected.
 10. Use auto only when there is no clear structured target.
 11. retrieval_mode:
-   - structured: structured data is enough
-   - hybrid: structured helps, but semantic context may improve the answer
-   - semantic: structured is not a good fit
+   - structured: the question asks for items of one kind above (list / lookup of endpoints, rules, decisions...)
+   - hybrid: needs both such items and explanation from the documents
+   - semantic: about anything the kinds do not cover (types, database tables, queryKeys, permissions per role,
+     versions, colors, calculations, roadmap, general "what is")
 12. answer_mode:
    - pure_list for clean typed lists
    - yes_no for yes/no questions
    - concise_fact for short factual answers
    - relation_fact for relation questions
    - process_explanation for process questions
+   Yes/no questions about details the kinds do not cover are still semantic.
 13. strict_kind should be true only when the answer must stay inside one kind.
-14. JSON only.
+14. text_any: 3-10 search terms, in BOTH Hebrew and English (the documents mix both), including likely
+   identifiers (e.g. "התחברות" -> "login", "LoginPage", "auth"). Do not add terms unrelated to the question.
+15. time_days: a number only if the question names a time window ("last week" -> 7). Otherwise null.
+16. JSON only.
 
 Question:
 {question}
@@ -479,14 +432,15 @@ Question:
 
     try:
         if hasattr(llm, "achat"):
-            resp = await asyncio.wait_for(llm.achat(messages), timeout=20)
+            resp = await asyncio.wait_for(llm.achat(messages), timeout=30)
         else:
-            resp = await asyncio.wait_for(asyncio.to_thread(llm.chat, messages), timeout=20)
+            resp = await asyncio.wait_for(asyncio.to_thread(llm.chat, messages), timeout=30)
 
         txt = resp.message.content if getattr(resp, "message", None) else str(resp)
         raw = json.loads(_clean_json_text(txt))
         return _normalize_plan(raw, question)
-    except Exception:
+    except Exception as e:
+        logger.warning("Planner LLM failed, using keyword plan: %r", e)
         return None
 
 
@@ -506,7 +460,7 @@ def _fallback_plan(question: str) -> StructuredQueryPlan:
         answer_mode = "process_explanation"
 
     terms = _dedupe(_tokenize(question), limit=20)
-    kind = _best_kind_from_corpus(terms, intent)
+    kind = _kind_from_question(question)
 
     strict_kind = kind in {"endpoints", "rules", "warnings", "components"} and intent in {
         "list", "fact_lookup", "current_rule", "time_filtered_list"
