@@ -239,6 +239,7 @@ demo = gr.ChatInterface(
     chatbot=gr.Chatbot(rtl=True),
     textbox=gr.Textbox(rtl=True, placeholder="שאלה על תיעוד הפרויקט"),
     title="Chatbot",
+    save_history=True,
     description="Ask about the project documentation",
     examples=[
         "איך עובדת ההתחברות מבחינת רכיבים וקומפוננטות?",
@@ -249,6 +250,12 @@ demo = gr.ChatInterface(
         "איך עובדת ההתחברות מבחינת המשתמש?",
     ],
 )
+
+# השיחות נשמרות בדפדפן בלבד. כברירת מחדל Gradio מגריל מפתח ומזהה בכל הפעלה,
+# והשיחות היו נעלמות אחרי הפעלה מחדש. זה לא סוד: הוא נשלח לדפדפן בכל מקרה.
+demo.saved_conversations.storage_key = "rag_agent_conversations"
+demo.saved_conversations.secret = "rag-agent-history"
+demo.new_chat_button.value = "שיחה חדשה"
 
 
 if __name__ == "__main__":
